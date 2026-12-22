@@ -36,14 +36,33 @@
   }, { rootMargin: '0px 0px -10% 0px' });
 
   /* ---- frames ---- */
-  var small = phone.matches, step = small ? 2 : 1, dir = '/site/v2/block/' + (small ? 'm/' : '');
-  var frames = [], drawn = -1, dirty = true;
-  if (small) canvas.width = canvas.height = 720;
+  var small = phone.matches, dir = '/site/v2/block/' + (small ? 'm/' : '');
+  var frames = [], drawn = -1, dirty = true, sharp = null, wanted = 0;
+  if (small) canvas.width = canvas.height = 1080;
+  function name(i) { return ('00' + i).slice(-3) + '.webp'; }
+  // Phones keep the small files in memory and only decode the pictures near the one on screen.
+  function bitmap(url, again) {
+    return fetch(url).then(function (r) { if (!r.ok) throw r; return r.blob(); }).catch(function (e) {
+      if (again) throw e;
+      return new Promise(function (r) { setTimeout(r, 800); }).then(function () { return bitmap(url, true); });
+    });
+  }
+  function close(i) { return i % 6 === 0 || i === LAST || Math.abs(i - wanted) < 7; }
+  function decode(i) {
+    var f = frames[i];
+    if (!f || !f.blob || f.ok || f.busy) return;
+    f.busy = true;
+    return createImageBitmap(f.blob).then(function (b) { f.im = b; f.ok = true; f.busy = false; dirty = true; wake(); }, function () { f.busy = false; });
+  }
   function load(i, again) {
+    if (small) {
+      frames[i] = { ok: false };
+      return bitmap(dir + name(i)).then(function (b) { frames[i].blob = b; if (close(i)) return decode(i); }, function () {});
+    }
     var im = new Image();
     frames[i] = { im: im, ok: false };
-    im.src = dir + ('00' + i).slice(-3) + '.webp';
-    return im.decode().then(function () { frames[i].ok = true; dirty = true; }, function () {
+    im.src = dir + name(i);
+    return im.decode().then(function () { frames[i].ok = true; dirty = true; wake(); }, function () {
       if (!again) return new Promise(function (r) { setTimeout(r, 800); }).then(function () { return load(i, true); });
     });
   }
@@ -51,14 +70,19 @@
   function loadAll() {
     var order = [];
     [16, 8, 4, 2, 1].forEach(function (s) {
-      for (var i = 0; i <= LAST; i += s) { var k = Math.min(LAST, i - i % step); if (order.indexOf(k) < 0) order.push(k); }
+      for (var i = 0; i <= LAST; i += s) { if (order.indexOf(i) < 0) order.push(i); }
     });
     var at = 0;
     function next() { if (at < order.length) { var i = order[at++]; (frames[i] ? Promise.resolve() : load(i)).then(next); } }
     for (var n = 0; n < 5; n++) next();
+    if (small) bitmap(dir + 'open.webp').then(createImageBitmap).then(function (b) { sharp = b; drawn = -1; dirty = true; wake(); }, function () {});
   }
   function draw(f) {
     var want = Math.round(f), best = -1;
+    if (small && want !== wanted) {
+      wanted = want;
+      frames.forEach(function (q, i) { if (close(i)) decode(i); else if (q.ok) { q.ok = false; q.im.close(); } });
+    }
     for (var d = 0; d <= LAST && best < 0; d++) {
       if (frames[want - d] && frames[want - d].ok) best = want - d;
       else if (frames[want + d] && frames[want + d].ok) best = want + d;
@@ -66,18 +90,17 @@
     if (best < 0 || best === drawn) return;
     drawn = best;
     g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
-    g.drawImage(frames[best].im, 0, 0, canvas.width, canvas.height);
+    g.drawImage(best === LAST && sharp ? sharp : frames[best].im, 0, 0, canvas.width, canvas.height);
   }
 
   /* ---- the same block, closing up again at the end of the page ---- */
   var contact = document.getElementById('contact'), closing = contact.querySelector('.closing'), cg = closing.getContext('2d');
-  var ends = [], END = 50, endStep = small ? 4 : 2, endFrame = END, endDrawn = -1, endAsked = false;
+  var ends = [], END = 50, endStep = 2, endFrame = END, endDrawn = -1, endAsked = false;
   function loadEnd() {
     if (endAsked) return;
     endAsked = true;
     for (var i = 0; i <= END; i += endStep) (function (i) {
-      var im = new Image(); im.src = '/site/v2/block/end/' + (small ? 'm/' : '') + ('00' + i).slice(-3) + '.webp';
-      im.decode().then(function () { ends[i] = im; endDrawn = -1; dirty = true; wake(); }, function () {});
+      bitmap('/site/v2/block/end/' + (small ? 'm/' : '') + name(i)).then(createImageBitmap).then(function (b) { ends[i] = b; endDrawn = -1; dirty = true; wake(); }, function () {});
     })(i);
   }
   function drawEnd() {
@@ -88,15 +111,25 @@
   }
 
   /* ---- layout, measured only on resize ---- */
-  var box = {}, cards = [], pile = document.getElementById('projects');
+  var box = {}, cards = [], objects = [], pile = document.getElementById('projects'), scene = stage.querySelector('.scene'), swipe = stage.querySelector('.layers');
+  var ruler = document.createElement('div'), spot = document.createElement('i');      // the ruler reads the screen height with the browser bars showing
+  ruler.className = 'ruler'; document.body.appendChild(ruler); spot.className = 'spot'; scene.appendChild(spot);
   function measure() {
-    var y = window.scrollY;
-    box = { h: innerHeight, w: innerWidth, s: canvas.offsetWidth, left: canvas.offsetLeft, top: canvas.offsetTop,
-      stage: stage.offsetHeight - innerHeight, text: text.offsetTop + text.offsetHeight };
+    var y = window.scrollY, onPhone = phone.matches;
+    box = { h: onPhone ? ruler.offsetHeight : innerHeight, w: innerWidth, s: canvas.offsetWidth, left: canvas.offsetLeft, top: canvas.offsetTop, stage: stage.offsetHeight - innerHeight };
+    if (onPhone) {
+      box.hold = .4 * box.h; box.scene = stage.getBoundingClientRect().bottom + y - box.hold - scene.offsetHeight;
+      box.card = labels[1].offsetLeft - labels[0].offsetLeft;
+      labels.forEach(function (li) { li.style.transform = ''; });
+      text.style.opacity = text.style.transform = text.style.visibility = '';
+    }
     // Pile the sheets up only if every one fits on the screen; otherwise they simply follow each other.
     pile.classList.add('piled');
-    box.piled = cards.every(function (c) { return c.sheet.scrollHeight <= c.sheet.clientHeight + 1; });
+    box.piled = onPhone ? !!cards.length && cards[0].el.offsetHeight + parseFloat(getComputedStyle(cards[cards.length - 1].el).top) + 4 <= box.h
+      : cards.every(function (c) { return c.sheet.scrollHeight <= c.sheet.clientHeight + 1; });
     pile.classList.toggle('piled', box.piled);
+    if (!box.piled) cards.forEach(function (c) { put(c, 'sheet', ''); c.over = null; c.shade.style.opacity = 0; c.sheet.classList.remove('under'); });
+    objects.forEach(function (o) { var r = o.el.getBoundingClientRect(); o.top = r.top + y; o.h = r.height; });
     var top = pile.getBoundingClientRect().top + y, gap = parseFloat(getComputedStyle(pile).rowGap) || 0;
     cards.forEach(function (c, n) {
       c.h = c.el.offsetHeight;
@@ -117,11 +150,15 @@
     if (!on) v.pause();
     else if (!v.held) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); }
   }
+  // Write a transform only when it has changed, straight on the element, so the rest of the sheet is left alone.
+  function put(c, part, value) { if (c['_' + part] !== value) { c['_' + part] = value; c[part].style.transform = value; } }
   function bind() {
     document.querySelectorAll('.rise').forEach(function (el) { if (!el.split) { el.split = true; split(el, 'w'); } });
+    objects = [].map.call(document.querySelectorAll('.obj'), function (el) { return el.obj || (el.obj = { el: el, img: el.firstChild, at: 12, shown: -1 }); });
     cards = [].map.call(pile.children, function (p) {
       if (p.card) return p.card;
       var c = p.card = { el: p, sheet: p.querySelector('.sheet'), screen: p.querySelector('.screen'), title: p.querySelector('h3'), now: 0, rx: 0, ry: 0, tx: 0, ty: 0 };
+      c.shade = document.createElement('i'); c.shade.className = 'shade'; c.sheet.appendChild(c.shade);
       var v = p.querySelector('video'), b = p.querySelector('.pause');
       if (v && !thrifty) {
         c.video = v; v.muted = true;
@@ -144,25 +181,8 @@
       });
       return c;
     });
-    document.querySelectorAll('.rise:not(.in), .rows > li:not(.in)').forEach(function (el) { if (!el.closest('.project')) seen.observe(el); });
+    document.querySelectorAll('.rise:not(.in), .rows > li:not(.in), .tiles > li:not(.in)').forEach(function (el) { if (!el.closest('.project')) seen.observe(el); });
     measure();
-  }
-
-  /* ---- screenshot that follows the pointer over the project list ---- */
-  var peek, peekAt = { x: 0, y: 0, tx: 0, ty: 0 }, more = document.getElementById('more-projects');
-  if (mouse) {
-    peek = document.createElement('div'); peek.className = 'peek'; peek.setAttribute('aria-hidden', 'true');
-    peek.innerHTML = '<img alt="">'; document.body.appendChild(peek);
-    more.addEventListener('pointermove', function (e) {
-      var li = e.target.closest('li'), img = peek.firstChild;
-      if (!li || !li.dataset.image) return;
-      if (img.getAttribute('src') !== li.dataset.image) img.src = li.dataset.image;
-      peekAt.tx = Math.min(innerWidth - 380, e.clientX + 28); peekAt.ty = Math.max(90, Math.min(innerHeight - 220, e.clientY - 230));
-      if (!peek.classList.contains('on')) { peekAt.x = peekAt.tx; peekAt.y = peekAt.ty + 30; peek.classList.add('on'); }
-      wake();
-    });
-    more.addEventListener('pointerleave', function () { peek.classList.remove('on'); });
-    addEventListener('scroll', function () { peek.classList.remove('on'); }, { passive: true });
   }
 
   /* ---- one loop, asleep when nothing moves ---- */
@@ -183,13 +203,29 @@
     go(to.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(root).scrollPaddingTop));
   });
 
+  // On a phone the page scrolls as usual: the block opens on its way up, then a sideways swipe moves the camera from layer to layer.
+  function openOnPhone(y, now, near) {
+    var closed = Math.max(0, 1 - frame / 22), busy = y < box.h * .6;
+    frame = near(frame, LAST * clamp(y / (box.scene + box.hold * .7)), .02);
+    draw(frame);
+    var open = ease(clamp((frame - 46) / 13)), at = Math.min(3, Math.max(0, swipe.scrollLeft / box.card)), a = Math.floor(at), b = Math.min(3, a + 1), u = at - a;
+    var T = TRACK[Math.round(frame)], x = T[a * 2] * (1 - u) + T[b * 2] * u, h = T[a * 2 + 1] * (1 - u) + T[b * 2 + 1] * u;
+    var zoom = 1 + .32 * open, slide = .10 * box.s * open, drop = (.47 - h) * box.s * zoom * .62 * open - (box.top + .27 * box.s - 20) * closed * closed + Math.sin(now / 1100) * 6 * closed;
+    canvas.style.transform = 'translate3d(' + slide + 'px,' + drop + 'px,0) scale(' + zoom + ')';
+    spot.style.transform = 'translate3d(' + (box.left + box.s / 2 + slide + (x - .5) * box.s * zoom) + 'px,' + (box.top + box.s / 2 + drop + (h - .5) * box.s * zoom) + 'px,0)';
+    spot.classList.toggle('on', frame > 54); swipe.classList.toggle('on', frame > 36);
+    labels.forEach(function (li, n) { li.classList.toggle('now', n === Math.round(at)); });
+    return busy;
+  }
+
   function tick(now) {
     var dt = Math.min(50, now - last || 16), k = 1 - Math.pow(.86, dt / 16.7), moving = false, y;
     if (lenis) { if (!last) lenis.time = now - 16; lenis.raf(now); if (lenis.isScrolling === 'smooth') moving = true; }
     y = scrollY; last = now;
     function near(a, b, eps) { var v = a + (b - a) * k; if (Math.abs(b - v) > eps) moving = true; else v = b; return v; }
 
-    if (y < box.stage + box.h) {
+    if (phone.matches) { if (y < box.scene + box.hold + box.h) openOnPhone(y, now, near) && (moving = true); }
+    else if (y < box.stage + box.h) {
       var p = clamp(y / box.stage), goal = LAST * clamp((p - .03) / .82);
       if (introFrom) {                                      // on arrival the block closes up
         intro = 26 * (1 - ease(clamp((now - introFrom) / 1500)));
@@ -198,20 +234,18 @@
       frame = near(frame, goal, .02); if (lenis) frame = near(frame, goal, .02);
       px = near(px, mx, .001); py = near(py, my, .001);
       var f = Math.max(frame, intro); draw(f);
-      var gone = clamp((frame - 1) / (phone.matches ? 4 : 9)), lift = 0;
+      var gone = clamp((frame - 1) / 9);
       text.style.opacity = 1 - gone; text.style.transform = 'translateY(' + (-70 * gone) + 'px)';
       text.style.visibility = gone === 1 ? 'hidden' : '';
-      if (phone.matches) lift = Math.max(box.h - box.top - .82 * box.s, box.text - box.top - .25 * box.s) * (1 - ease(clamp((frame - 3) / 15)));
       var bob = Math.sin(now / 1100) * 7 * (1 - gone);        // it floats until you scroll
       if (gone < 1) moving = true;
-      canvas.style.transform = 'translate3d(' + (px * -18) + 'px,' + (py * -14 + lift + bob) + 'px,0)';
+      canvas.style.transform = 'translate3d(' + (px * -18) + 'px,' + (py * -14 + bob) + 'px,0)';
       var rule = box.h <= 800 || box.w <= 1300 ? 11 : 15;     // where the line sits inside a label
       var i = Math.min(LAST, Math.floor(frame)), j = Math.min(LAST, i + 1), u = frame - i, top = -1;
       labels.forEach(function (li, n) {
         var on = frame >= SHOW[n];
         if (on) top = n;
         li.classList.toggle('on', on);
-        if (phone.matches) return;
         var x = TRACK[i][n * 2] * (1 - u) + TRACK[j][n * 2] * u, h = TRACK[i][n * 2 + 1] * (1 - u) + TRACK[j][n * 2 + 1] * u;
         li.style.setProperty('--to', (box.left + x * box.s + px * -18) + 'px');
         li.style.transform = 'translateY(' + (box.top + h * box.s + py * -14 - rule) + 'px)';
@@ -224,14 +258,25 @@
       for (var n = cards.length - 1; n >= 0; n--) {          // from the top sheet down, counting what lies on each
         var c = cards[n], cover = clamp((y - (c.top - box.h)) / (c.pin - c.top + box.h));
         c.now = near(c.now, ease(clamp((cover - .2) / .75)), .001); c.rx = near(c.rx, c.tx, .01); c.ry = near(c.ry, c.ty, .01);
-        c.screen.style.setProperty('--in', c.now); c.screen.style.setProperty('--rx', c.rx); c.screen.style.setProperty('--ry', c.ry);
-        if (box.piled) { c.sheet.style.setProperty('--depth', depth); c.sheet.style.setProperty('--shade', over); }
+        var away = 1 - c.now;
+        if (cover > 0 && over < 1) put(c, 'screen', away < .001 && !c.rx && !c.ry ? 'none' : 'translateY(' + (away * 26).toFixed(2) + '%) rotateX(' + (away * 32 + c.rx).toFixed(2) + 'deg) rotateY(' + (away * -20 + c.ry).toFixed(2) + 'deg) scale(' + (1 - .14 * away).toFixed(4) + ')');
+        if (box.piled) {
+          put(c, 'sheet', depth ? 'scale(' + (1 - .018 * depth).toFixed(4) + ')' : 'none');
+          if (c.over !== over) { c.over = over; c.shade.style.opacity = (.3 * over).toFixed(3); c.sheet.classList.toggle('under', over === 1); }
+        }
         if (cover > .34 && !c.shown) { c.shown = true; c.el.classList.add('here'); c.title.classList.add('in'); }
         c.front = cover > .98 && over < .1;
         play(c, cover > .55 && (box.piled ? over < .7 && y < box.pileEnd - box.h * .3 : y < c.top + c.h * .7));
         depth += cover; over = cover;
       }
     } else cards.forEach(function (c) { play(c, false); });
+
+    objects.forEach(function (o) {
+      if (y + box.h < o.top - 100 || y > o.top + o.h + 100) return;
+      o.at = near(o.at, 23 * clamp((y + box.h - o.top) / (box.h * .9 + o.h)), .05);
+      var f = Math.round(o.at);
+      if (f !== o.shown) { o.shown = f; o.img.style.transform = 'translate(' + -(f % 6) * 100 / 6 + '%,' + -Math.floor(f / 6) * 25 + '%)'; }
+    });
 
     var r = statement.getBoundingClientRect();
     if (r.top < box.h && r.bottom > -200) {
@@ -248,25 +293,24 @@
       endFrame = near(endFrame, END * (1 - clamp((y - from) / (box.max - from) * 1.04)), .05); drawEnd();
     }
 
-    if (peek && peek.classList.contains('on')) {
-      peekAt.x = near(peekAt.x, peekAt.tx, .2); peekAt.y = near(peekAt.y, peekAt.ty, .2);
-      peek.style.transform = 'translate3d(' + peekAt.x + 'px,' + peekAt.y + 'px,0) rotate(' + Math.max(-5, Math.min(5, (peekAt.tx - peekAt.x) * .05)) + 'deg)';
-    }
     if (moving || dirty) { dirty = false; requestAnimationFrame(tick); } else awake = false;
   }
   function wake() { if (!awake) { awake = true; last = 0; requestAnimationFrame(tick); } }
 
   ['scroll', 'wheel', 'click', 'keydown'].forEach(function (e) { addEventListener(e, wake, { passive: true }); });
-  addEventListener('resize', function () { measure(); wake(); });
+  swipe.addEventListener('scroll', wake, { passive: true });
+  // Phone browsers resize the window whenever their bars slide away; only a new width matters there.
+  var wide = innerWidth;
+  addEventListener('resize', function () { if (phone.matches && innerWidth === wide) return; wide = innerWidth; measure(); wake(); });
   addEventListener('load', function () { measure(); wake(); });
   document.addEventListener('portfolio:refresh', function () { bind(); wake(); });
   new ResizeObserver(function () { measure(); wake(); }).observe(document.body);
 
   bind(); wake();
   var first = [];
-  if (scrollY < 40) for (var i = 0; i <= 26; i += 2) first.push(load(i));
+  if (small) first.push(load(0)); else if (scrollY < 40) for (var i = 0; i <= 26; i += 2) first.push(load(i));
   Promise.race([Promise.all(first), new Promise(function (r) { setTimeout(r, 1600); })]).then(function () {
-    if (scrollY < 40 && frames[26] && frames[26].ok) { introFrom = performance.now(); intro = 26; }
+    if (!small && scrollY < 40 && frames[26] && frames[26].ok) { introFrom = performance.now(); intro = 26; }
     canvas.classList.add('ready'); dirty = true; wake(); loadAll();
   });
 })();

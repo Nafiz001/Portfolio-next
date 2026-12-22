@@ -35,3 +35,22 @@
     if (d[3] && d[4] && d[5]) set('experience-list', R.experience(R.mergeJobs(d[5], d[3]), d[4]));
   });
 })();
+
+/* Phone menu, and a header that steps aside while you scroll down. */
+(function () {
+  var root = document.documentElement, top = document.querySelector('.top'), button = top.querySelector('.menu'), main = document.querySelector('main'), last = 0;
+  function set(open) {
+    root.classList.toggle('menu-open', open); button.setAttribute('aria-expanded', open); button.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    main.inert = open;
+  }
+  button.addEventListener('click', function () { set(!root.classList.contains('menu-open')); });
+  top.querySelector('nav').addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-open')) { set(false); button.focus(); } });
+  matchMedia('(max-width: 860px)').addEventListener('change', function () { set(false); });
+  addEventListener('scroll', function () {
+    var y = scrollY;
+    if (Math.abs(y - last) < 8) return;
+    top.classList.toggle('away', y > last && y > 90); last = y;
+  }, { passive: true });
+  top.addEventListener('focusin', function () { top.classList.remove('away'); });
+})();

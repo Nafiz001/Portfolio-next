@@ -39,11 +39,19 @@
     return Object.keys(by).map(function (k) { return by[k]; });
   }
 
+  function icon(name) { return '<svg class="icon" aria-hidden="true"><use href="/site/v2/icons.svg#' + name + '"/></svg>'; }
+  var TOOLS = { 'Go': 'go', 'PostgreSQL': 'postgresql', 'PostgreSQL protocol': 'postgresql', 'Next.js': 'nextdotjs', 'React Three Fiber': 'threedotjs', 'Three.js': 'threedotjs',
+    'Java 21': 'openjdk', 'Spring Boot': 'springboot', 'React': 'react', 'Node.js': 'nodedotjs', 'Redis': 'redis', 'Nginx': 'nginx', 'TypeScript': 'typescript', 'Django': 'django', 'WebGL': 'webgl' };
+  function tools(tags) {
+    return '<ul class="tools">' + (tags || []).filter(function (t) { return TOOLS[t]; }).map(function (t) {
+      return '<li title="' + esc(t) + '">' + icon(TOOLS[t]) + '<span class="sr">' + esc(t) + '</span></li>';
+    }).join('') + '</ul>';
+  }
   function links(p) {
     var out = [];
-    if (isUrl(p.liveUrl)) out.push(link(p.liveUrl, 'Open live', 'Open ' + p.title + ' live'));
-    if (isUrl(p.githubClient)) out.push(link(p.githubClient, isUrl(p.githubServer) ? 'Client code' : 'Code', 'Code of ' + p.title));
-    if (isUrl(p.githubServer)) out.push(link(p.githubServer, 'Server code', 'Server code of ' + p.title));
+    if (isUrl(p.liveUrl)) out.push(link(p.liveUrl, 'Open live' + icon('open'), 'Open ' + p.title + ' live'));
+    if (isUrl(p.githubClient)) out.push(link(p.githubClient, icon('github') + (isUrl(p.githubServer) ? 'Client' : 'Code'), 'Code of ' + p.title));
+    if (isUrl(p.githubServer)) out.push(link(p.githubServer, icon('github') + 'Server', 'Server code of ' + p.title));
     return '<p class="links">' + out.join('') + '</p>';
   }
 
@@ -60,9 +68,9 @@
     return '<article class="project' + (dark(color) ? ' on-dark' : '') + '" style="--c:' + esc(color) + ';--i:' + i + '"><div class="sheet">' +
       '<div class="caption"><h3 class="rise">' + esc(p.title) + '</h3>' +
       '<p class="kind">' + esc(p.subtitle) + '</p>' +
-      '<p class="what">' + esc(p.description) + '</p>' +
+      '<p class="what">' + esc(p.short || p.description) + '</p>' +
       (p.event ? '<p class="event">' + esc(p.event) + '</p>' : '') +
-      '<p class="stack">' + (p.tags || []).map(esc).join(', ') + '</p>' + links(p) + '</div>' +
+      tools(p.tags) + links(p) + '</div>' +
       '<div class="shot"><a class="screen" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">' +
       '<img src="' + esc(p.image) + '" width="1280" height="720" alt=""' + (i ? ' loading="lazy"' : '') + ' decoding="async">' +
       (p.clip ? '<video data-src="' + esc(p.clip) + '" width="1280" height="720" muted loop playsinline preload="none"></video>' : '') + '</a>' +
@@ -70,9 +78,11 @@
       '</div></div></article>';
   }
 
-  function row(p) {
-    return '<li data-image="' + esc(p.image) + '"><h3>' + esc(p.title) + '</h3><p class="kind">' + esc(p.subtitle) + '</p>' +
-      '<p class="stack">' + (p.tags || []).slice(0, 4).map(esc).join(', ') + '</p>' + links(p) + '</li>';
+  function tile(p) {
+    var href = isUrl(p.liveUrl) ? p.liveUrl : p.githubClient;
+    return '<li><a class="tile" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"><span class="thumb"><img src="' + esc(String(p.image).replace(/^\/images\/projects\/([\w-]+)\.(?:jpg|png)$/, '/site/v2/thumbs/$1.webp')) +
+      '" width="640" height="360" alt="" loading="lazy" decoding="async"></span><h3>' + esc(p.title) + '</h3><p class="kind">' + esc(p.subtitle) + '</p></a>' +
+      (isUrl(p.githubClient) ? link(p.githubClient, icon('github'), 'Code of ' + p.title) : '') + '</li>';
   }
 
   function year(x) {
@@ -83,14 +93,20 @@
   }
   function dates(d) { return esc(d).replace(/\s*[—–]\s*/g, ' to ').replace(/(\d{4}) - /g, '$1 to '); }
 
+  // A small 3D object: 24 turns of it in one picture, 6 across and 4 down. motion.js turns it as you scroll.
+  function object(name) {
+    return /^\w+$/.test(name || '') ? '<span class="obj" aria-hidden="true"><img src="/site/v2/obj/' + name + '.webp" width="2520" height="1680" alt="" loading="lazy" decoding="async"></span>' : '<span></span>';
+  }
+  function step(obj, title, where, what, when) {
+    return '<li>' + object(obj) + '<div><h3>' + esc(title) + '</h3><p class="kind">' + where + '</p>' + (what ? '<p class="what">' + esc(what) + '</p>' : '') +
+      '</div><p class="date">' + dates(when) + '</p></li>';
+  }
   function experience(jobs, schools) {
     var newest = function (a, b) { return year(b) - year(a); };
     return jobs.slice().sort(newest).map(function (j) {
-      return '<li><p class="date">' + dates(j.date) + '</p><div><h3>' + esc(j.title) + '</h3><p class="kind">' +
-        (isUrl(j.url) ? link(j.url, esc(j.company), j.company) : esc(j.company)) + '</p></div><p class="what">' + esc(j.description) + '</p></li>';
+      return step(j.object, j.title, isUrl(j.url) ? link(j.url, esc(j.company), j.company) : esc(j.company), j.short || j.description, j.date);
     }).concat(schools.slice().sort(newest).map(function (e) {
-      return '<li><p class="date">' + dates(e.date || e.year) + '</p><div><h3>' + esc(e.degree) + '</h3><p class="kind">' + esc(e.institution) +
-        '</p></div><p class="what">' + esc(e.description) + '</p></li>';
+      return step('cap', e.degree, esc(e.institution), '', e.date || e.year);
     })).join('');
   }
 
@@ -104,6 +120,6 @@
   return {
     mergeProjects: mergeProjects, mergeJobs: mergeJobs, experience: experience, awards: awards,
     cards: function (ps) { return ps.slice(0, LARGE).map(card).join(''); },
-    rows: function (ps) { return ps.slice(LARGE).map(row).join(''); }
+    rows: function (ps) { return ps.slice(LARGE).map(tile).join(''); }
   };
 });
