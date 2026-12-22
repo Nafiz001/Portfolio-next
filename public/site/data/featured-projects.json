@@ -13,7 +13,9 @@
       "PostgreSQL",
       "Next.js",
       "React Three Fiber"
-    ]
+    ],
+    "color": "#c39a52",
+    "clip": "/site/v2/clips/vernissage.mp4"
   },
   {
     "id": "f20-katar",
@@ -29,7 +31,8 @@
       "Spring Boot",
       "PostgreSQL",
       "Concurrency"
-    ]
+    ],
+    "color": "#14523f"
   },
   {
     "id": "f1-vantage",
@@ -46,7 +49,9 @@
       "Three.js",
       "Whisper",
       "LLM agent"
-    ]
+    ],
+    "color": "#c3cfe4",
+    "clip": "/site/v2/clips/vantage.mp4"
   },
   {
     "id": "f16-warehouse",
@@ -63,7 +68,9 @@
       "PostgreSQL",
       "Redis",
       "Nginx"
-    ]
+    ],
+    "color": "#f0c419",
+    "clip": "/site/v2/clips/warehouse.mp4"
   },
   {
     "id": "f17-kori",
@@ -79,7 +86,9 @@
       "Redis",
       "Idempotency"
     ],
-    "order": 5
+    "order": 5,
+    "color": "#1c4a40",
+    "clip": "/site/v2/clips/kori.mp4"
   },
   {
     "id": "f18-quill",
@@ -95,7 +104,9 @@
       "WAL",
       "PostgreSQL protocol"
     ],
-    "order": 6
+    "order": 6,
+    "color": "#2f3b73",
+    "clip": "/site/v2/clips/quill.mp4"
   },
   {
     "id": "f19-noctiluca",
@@ -111,7 +122,9 @@
       "Next.js",
       "WebGL"
     ],
-    "order": 7
+    "order": 7,
+    "color": "#0a3355",
+    "clip": "/site/v2/clips/noctiluca.mp4"
   },
   {
     "id": "f10-ryoiki-tenkai",
@@ -127,7 +140,8 @@
       "Canvas 2D",
       "Three.js",
       "Web Audio"
-    ]
+    ],
+    "color": "#0f6672"
   },
   {
     "id": "f11-ebru",
@@ -143,7 +157,8 @@
       "WebAssembly",
       "WebSockets",
       "Vue"
-    ]
+    ],
+    "color": "#4a2c1a"
   },
   {
     "id": "f12-kirie",
@@ -159,7 +174,8 @@
       "SignalR",
       "SvelteKit",
       "CSS 3D"
-    ]
+    ],
+    "color": "#265c49"
   },
   {
     "id": "f13-asterism",
@@ -175,7 +191,8 @@
       "Expo",
       "Skia",
       "Astronomy"
-    ]
+    ],
+    "color": "#26336b"
   },
   {
     "id": "f14-lumen",
@@ -191,7 +208,8 @@
       "Search",
       "BM25",
       "Web crawler"
-    ]
+    ],
+    "color": "#cfdedd"
   },
   {
     "id": "f15-gedis",
@@ -207,7 +225,8 @@
       "RESP",
       "Replication",
       "Databases"
-    ]
+    ],
+    "color": "#232a4d"
   },
   {
     "id": "f9-shopcircuit",
@@ -223,6 +242,7 @@
       "Firebase",
       "Express",
       "Tailwind CSS"
-    ]
+    ],
+    "color": "#e3d5dd"
   }
 ]
