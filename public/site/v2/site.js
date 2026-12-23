@@ -46,7 +46,7 @@
   button.addEventListener('click', function () { set(!root.classList.contains('menu-open')); });
   top.querySelector('nav').addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-open')) { set(false); button.focus(); } });
-  matchMedia('(max-width: 860px)').addEventListener('change', function () { set(false); });
+  matchMedia('(max-width: 860px), (max-height: 500px) and (pointer: coarse)').addEventListener('change', function () { set(false); });
   addEventListener('scroll', function () {
     var y = scrollY;
     if (Math.abs(y - last) < 8) return;

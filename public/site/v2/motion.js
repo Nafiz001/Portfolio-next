@@ -7,9 +7,11 @@
   // Left corner of each glass layer in every frame: x, y for storage, index, services, interface (0 to 1).
   // Exported from the Blender scene, so the labels stay attached to the glass.
   var TRACK = [[0.131,0.585,0.127,0.537,0.122,0.496,0.116,0.434],[0.132,0.583,0.127,0.535,0.123,0.494,0.116,0.432],[0.132,0.582,0.127,0.534,0.123,0.493,0.117,0.43],[0.132,0.581,0.128,0.533,0.123,0.492,0.117,0.428],[0.133,0.58,0.128,0.532,0.124,0.491,0.117,0.426],[0.133,0.579,0.128,0.531,0.124,0.49,0.118,0.422],[0.134,0.578,0.129,0.53,0.125,0.489,0.118,0.418],[0.134,0.578,0.13,0.53,0.126,0.489,0.118,0.414],[0.135,0.578,0.13,0.53,0.126,0.489,0.118,0.408],[0.135,0.578,0.131,0.53,0.127,0.488,0.118,0.402],[0.136,0.579,0.131,0.531,0.127,0.488,0.118,0.394],[0.137,0.58,0.132,0.532,0.128,0.487,0.118,0.386],[0.137,0.581,0.133,0.533,0.129,0.486,0.118,0.377],[0.138,0.583,0.134,0.535,0.129,0.485,0.117,0.367],[0.139,0.585,0.135,0.537,0.13,0.483,0.117,0.356],[0.14,0.587,0.136,0.539,0.13,0.481,0.117,0.345],[0.141,0.589,0.137,0.541,0.131,0.478,0.116,0.334],[0.142,0.592,0.137,0.543,0.131,0.475,0.116,0.322],[0.143,0.595,0.138,0.545,0.132,0.471,0.115,0.309],[0.144,0.599,0.139,0.547,0.132,0.467,0.115,0.297],[0.145,0.602,0.14,0.548,0.132,0.463,0.115,0.284],[0.146,0.606,0.141,0.55,0.133,0.458,0.114,0.272],[0.147,0.61,0.142,0.552,0.133,0.452,0.114,0.26],[0.148,0.614,0.143,0.553,0.133,0.447,0.114,0.248],[0.15,0.619,0.144,0.554,0.134,0.441,0.113,0.237],[0.151,0.623,0.145,0.555,0.134,0.435,0.113,0.226],[0.152,0.628,0.146,0.555,0.135,0.43,0.113,0.216],[0.154,0.632,0.147,0.556,0.135,0.424,0.113,0.207],[0.155,0.637,0.148,0.556,0.135,0.418,0.114,0.2],[0.157,0.641,0.149,0.556,0.136,0.413,0.114,0.193],[0.158,0.646,0.15,0.556,0.136,0.407,0.115,0.187],[0.16,0.65,0.151,0.555,0.137,0.402,0.115,0.182],[0.161,0.654,0.153,0.555,0.138,0.398,0.116,0.179],[0.163,0.658,0.154,0.554,0.138,0.393,0.117,0.177],[0.164,0.662,0.155,0.554,0.139,0.389,0.118,0.176],[0.166,0.666,0.156,0.553,0.14,0.386,0.119,0.176],[0.167,0.67,0.157,0.552,0.141,0.383,0.12,0.177],[0.169,0.673,0.158,0.551,0.141,0.381,0.121,0.179],[0.17,0.677,0.159,0.55,0.142,0.379,0.123,0.182],[0.172,0.68,0.16,0.549,0.144,0.378,0.124,0.185],[0.173,0.682,0.162,0.548,0.145,0.378,0.126,0.188],[0.175,0.685,0.163,0.547,0.146,0.378,0.128,0.192],[0.177,0.687,0.164,0.547,0.147,0.378,0.129,0.195],[0.178,0.689,0.165,0.546,0.148,0.379,0.131,0.198],[0.18,0.691,0.166,0.545,0.15,0.38,0.132,0.201],[0.181,0.692,0.168,0.545,0.151,0.381,0.134,0.203],[0.183,0.693,0.169,0.544,0.153,0.383,0.135,0.205],[0.184,0.694,0.17,0.544,0.154,0.384,0.137,0.206],[0.186,0.695,0.171,0.544,0.155,0.385,0.138,0.208],[0.187,0.695,0.173,0.543,0.157,0.385,0.14,0.208],[0.189,0.695,0.174,0.543,0.158,0.386,0.141,0.209],[0.19,0.695,0.175,0.543,0.16,0.386,0.142,0.209],[0.191,0.695,0.176,0.543,0.161,0.386,0.144,0.209],[0.193,0.694,0.178,0.542,0.162,0.385,0.145,0.209],[0.194,0.694,0.179,0.542,0.164,0.385,0.147,0.209],[0.195,0.693,0.18,0.541,0.165,0.384,0.148,0.208],[0.197,0.693,0.182,0.54,0.167,0.384,0.15,0.207],[0.198,0.692,0.183,0.54,0.168,0.383,0.151,0.207],[0.199,0.692,0.185,0.539,0.169,0.382,0.153,0.206],[0.201,0.691,0.186,0.539,0.171,0.382,0.154,0.206]];
+  // The phone layers: size, then x, y, width, height and place in the file for storage, index, services, interface.
+  var LAYERS = {turns: 24, w: 820, h: 705, crop: [[32, 211, 756, 474, 0], [25, 172, 770, 464, 474], [21, 126, 778, 467, 938], [12, 76, 796, 453, 1405]], head: [213, 173, 128, 78], foot: [685, 635, 593, 526]};
   var LAST = TRACK.length - 1;
   var SHOW = [12, 38, 45, 52];              // frame at which each label appears
-  var phone = matchMedia('(max-width: 860px)');
+  var phone = matchMedia('(max-width: 860px), (max-height: 500px) and (pointer: coarse)');
   var mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var stage = document.getElementById('stage'), canvas = stage.querySelector('canvas'), g = canvas.getContext('2d');
   var text = stage.querySelector('.hero-text'), labels = [].slice.call(stage.querySelectorAll('.layers li'));
@@ -36,29 +38,16 @@
   }, { rootMargin: '0px 0px -10% 0px' });
 
   /* ---- frames ---- */
-  var small = phone.matches, dir = '/site/v2/block/' + (small ? 'm/' : '');
-  var frames = [], drawn = -1, dirty = true, sharp = null, wanted = 0;
-  if (small) canvas.width = canvas.height = 1080;
+  var small = phone.matches, dir = '/site/v2/block/';
+  var frames = [], drawn = -1, dirty = true, started = false;
   function name(i) { return ('00' + i).slice(-3) + '.webp'; }
-  // Phones keep the small files in memory and only decode the pictures near the one on screen.
   function bitmap(url, again) {
     return fetch(url).then(function (r) { if (!r.ok) throw r; return r.blob(); }).catch(function (e) {
       if (again) throw e;
       return new Promise(function (r) { setTimeout(r, 800); }).then(function () { return bitmap(url, true); });
     });
   }
-  function close(i) { return i % 6 === 0 || i === LAST || Math.abs(i - wanted) < 7; }
-  function decode(i) {
-    var f = frames[i];
-    if (!f || !f.blob || f.ok || f.busy) return;
-    f.busy = true;
-    return createImageBitmap(f.blob).then(function (b) { f.im = b; f.ok = true; f.busy = false; dirty = true; wake(); }, function () { f.busy = false; });
-  }
   function load(i, again) {
-    if (small) {
-      frames[i] = { ok: false };
-      return bitmap(dir + name(i)).then(function (b) { frames[i].blob = b; if (close(i)) return decode(i); }, function () {});
-    }
     var im = new Image();
     frames[i] = { im: im, ok: false };
     im.src = dir + name(i);
@@ -67,22 +56,14 @@
     });
   }
   // Coarse pass first, so scrolling early still has something close to show.
-  function loadAll() {
-    var order = [];
-    [16, 8, 4, 2, 1].forEach(function (s) {
-      for (var i = 0; i <= LAST; i += s) { if (order.indexOf(i) < 0) order.push(i); }
-    });
-    var at = 0;
-    function next() { if (at < order.length) { var i = order[at++]; (frames[i] ? Promise.resolve() : load(i)).then(next); } }
+  function queue(last, steps, get) {
+    var order = [], at = 0;
+    steps.forEach(function (s) { for (var i = 0; i <= last; i += s) { if (order.indexOf(i) < 0) order.push(i); } });
+    function next() { if (at < order.length) get(order[at++]).then(next); }
     for (var n = 0; n < 5; n++) next();
-    if (small) bitmap(dir + 'open.webp').then(createImageBitmap).then(function (b) { sharp = b; drawn = -1; dirty = true; wake(); }, function () {});
   }
   function draw(f) {
     var want = Math.round(f), best = -1;
-    if (small && want !== wanted) {
-      wanted = want;
-      frames.forEach(function (q, i) { if (close(i)) decode(i); else if (q.ok) { q.ok = false; q.im.close(); } });
-    }
     for (var d = 0; d <= LAST && best < 0; d++) {
       if (frames[want - d] && frames[want - d].ok) best = want - d;
       else if (frames[want + d] && frames[want + d].ok) best = want + d;
@@ -90,7 +71,71 @@
     if (best < 0 || best === drawn) return;
     drawn = best;
     g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
-    g.drawImage(best === LAST && sharp ? sharp : frames[best].im, 0, 0, canvas.width, canvas.height);
+    g.drawImage(frames[best].im, 0, 0, canvas.width, canvas.height);
+  }
+  function start() {
+    started = true;
+    var first = [];
+    if (scrollY < 40) for (var i = 0; i <= 26; i += 2) first.push(load(i));
+    Promise.race([Promise.all(first), new Promise(function (r) { setTimeout(r, 1600); })]).then(function () {
+      if (scrollY < 40 && frames[26] && frames[26].ok) { introFrom = performance.now(); intro = 26; }
+      canvas.classList.add('ready'); dirty = true; wake();
+      queue(LAST, [16, 8, 4, 2, 1], function (i) { return frames[i] ? Promise.resolve() : load(i); });
+    });
+  }
+
+  /* ---- phones: four separate layers, stacked into the block ----
+     Every layer has its own place in the page with its words under it. Until the page reaches that place the layer is held in
+     the block by position: sticky, so the block comes apart from the top as you scroll and the browser does all the moving. */
+  var slabs = null, turns = [], TURNS = LAYERS.turns - 1, turn = 0, asked = 0;
+  function near6(i) { return i % 6 === 0 || i === TURNS || Math.abs(i - asked) < 4; }
+  function open(i) {                                         // keep the small files, decode only the pictures around the current one
+    var f = turns[i];
+    if (!f || !f.blob || f.im || f.busy) return;
+    f.busy = true;
+    return createImageBitmap(f.blob).then(function (b) { f.busy = false; f.im = b; dirty = true; wake(); }, function () { f.busy = false; });
+  }
+  function fetchTurn(i) {
+    if (turns[i]) return Promise.resolve();
+    var f = turns[i] = {};
+    return bitmap('/site/v2/block/layers/' + name(i)).then(function (b) { f.blob = b; if (near6(i)) return open(i); }, function () {});
+  }
+  function startPhone() {
+    slabs = labels.map(function (li, k) {
+      var d = document.createElement('div'), c = document.createElement('canvas');
+      d.className = 'slab'; d.setAttribute('aria-hidden', 'true'); d.style.setProperty('--k', k); c.width = LAYERS.w; c.height = LAYERS.h;
+      d.appendChild(c); scene.insertBefore(d, scene.firstChild);
+      li.style.setProperty('--k', k); li.parentNode.insertBefore(li, li.parentNode.firstChild);      // read from the top layer down
+      scene.style.setProperty('--t' + k, LAYERS.head[k] / LAYERS.h); scene.style.setProperty('--b' + k, LAYERS.foot[k] / LAYERS.h);
+      return { el: d, c: c, g: c.getContext('2d'), li: li, words: li.firstElementChild, seen: null, drawn: -1 };
+    });
+    fetchTurn(0).then(function () { scene.classList.add('ready'); dirty = true; wake(); queue(TURNS, [6, 3, 1], fetchTurn); });
+  }
+  function paint(s, k, a, b, u) {
+    var r = LAYERS.crop[k], w = r[2], h = r[3];
+    s.g.globalCompositeOperation = 'copy'; s.g.globalAlpha = 1 - u; s.g.drawImage(turns[a].im, 0, r[4], w, h, r[0], r[1], w, h);
+    if (u) { s.g.globalCompositeOperation = 'lighter'; s.g.globalAlpha = u; s.g.drawImage(turns[b].im, 0, r[4], w, h, r[0], r[1], w, h); }
+  }
+  function stackOnPhone(y, near) {
+    var want = Math.round(TURNS * clamp(y / box.apart));     // it always comes to rest on a whole, sharp picture
+    turn = near(turn, want, .02);
+    if (Math.round(turn) !== asked) {
+      asked = Math.round(turn);
+      turns.forEach(function (f, i) { if (near6(i)) open(i); else if (f.im) { f.im.close(); f.im = null; } });
+    }
+    var a = Math.floor(turn), b = Math.min(TURNS, a + 1), u = Math.round((turn - a) * 20) / 20;
+    if (!turns[a] || !turns[a].im || !turns[b] || !turns[b].im) {
+      u = 0; for (var d = 0; d <= TURNS; d++) { if (turns[asked - d] && turns[asked - d].im) { a = asked - d; break; } if (turns[asked + d] && turns[asked + d].im) { a = asked + d; break; } }
+      if (!turns[a] || !turns[a].im) return;
+    }
+    var tops = slabs.map(function (s) { return s.c.getBoundingClientRect().top; }), said = slabs.map(function (s) { return s.li.getBoundingClientRect(); });
+    slabs.forEach(function (s, k) {
+      if (s.drawn !== a + u && tops[k] < box.h + 80 && tops[k] + box.slab > -80) { s.drawn = a + u; paint(s, k, a, b, u); }
+      // The words come up from under the layers still in the block.
+      var lid = k ? tops[k - 1] + box.slab * LAYERS.head[k - 1] / LAYERS.h : 1e9, show = +clamp(((lid - said[k].top) / said[k].height - .42) / .45).toFixed(2);
+      if (box.side) show = +clamp((box.h - said[k].top) / said[k].height - .1).toFixed(2);
+      if (show !== s.seen) { s.seen = show; s.words.style.opacity = show; }
+    });
   }
 
   /* ---- the same block, closing up again at the end of the page ---- */
@@ -111,17 +156,21 @@
   }
 
   /* ---- layout, measured only on resize ---- */
-  var box = {}, cards = [], objects = [], pile = document.getElementById('projects'), scene = stage.querySelector('.scene'), swipe = stage.querySelector('.layers');
-  var ruler = document.createElement('div'), spot = document.createElement('i');      // the ruler reads the screen height with the browser bars showing
-  ruler.className = 'ruler'; document.body.appendChild(ruler); spot.className = 'spot'; scene.appendChild(spot);
+  var box = {}, cards = [], objects = [], pile = document.getElementById('projects'), scene = stage.querySelector('.scene');
+  var ruler = document.createElement('div');      // the ruler reads the screen height with the browser bars showing
+  ruler.className = 'ruler'; document.body.appendChild(ruler);
   function measure() {
     var y = window.scrollY, onPhone = phone.matches;
     box = { h: onPhone ? ruler.offsetHeight : innerHeight, w: innerWidth, s: canvas.offsetWidth, left: canvas.offsetLeft, top: canvas.offsetTop, stage: stage.offsetHeight - innerHeight };
     if (onPhone) {
-      box.hold = .4 * box.h; box.scene = stage.getBoundingClientRect().bottom + y - box.hold - scene.offsetHeight;
-      box.card = labels[1].offsetLeft - labels[0].offsetLeft;
+      if (!slabs) startPhone();
+      box.slab = slabs[0].c.offsetHeight; box.side = innerWidth > innerHeight && innerHeight <= 500;
+      box.end = stage.getBoundingClientRect().bottom + y; box.apart = box.end - box.h * .6;
       labels.forEach(function (li) { li.style.transform = ''; });
       text.style.opacity = text.style.transform = text.style.visibility = '';
+    } else {
+      if (!started) start();
+      if (slabs) slabs.forEach(function (s) { s.words.style.opacity = ''; s.seen = null; });
     }
     // Pile the sheets up only if every one fits on the screen; otherwise they simply follow each other.
     pile.classList.add('piled');
@@ -203,28 +252,13 @@
     go(to.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(root).scrollPaddingTop));
   });
 
-  // On a phone the page scrolls as usual: the block opens on its way up, then a sideways swipe moves the camera from layer to layer.
-  function openOnPhone(y, now, near) {
-    var closed = Math.max(0, 1 - frame / 22), busy = y < box.h * .6;
-    frame = near(frame, LAST * clamp(y / (box.scene + box.hold * .7)), .02);
-    draw(frame);
-    var open = ease(clamp((frame - 46) / 13)), at = Math.min(3, Math.max(0, swipe.scrollLeft / box.card)), a = Math.floor(at), b = Math.min(3, a + 1), u = at - a;
-    var T = TRACK[Math.round(frame)], x = T[a * 2] * (1 - u) + T[b * 2] * u, h = T[a * 2 + 1] * (1 - u) + T[b * 2 + 1] * u;
-    var zoom = 1 + .32 * open, slide = .10 * box.s * open, drop = (.47 - h) * box.s * zoom * .62 * open - (box.top + .27 * box.s - 20) * closed * closed + Math.sin(now / 1100) * 6 * closed;
-    canvas.style.transform = 'translate3d(' + slide + 'px,' + drop + 'px,0) scale(' + zoom + ')';
-    spot.style.transform = 'translate3d(' + (box.left + box.s / 2 + slide + (x - .5) * box.s * zoom) + 'px,' + (box.top + box.s / 2 + drop + (h - .5) * box.s * zoom) + 'px,0)';
-    spot.classList.toggle('on', frame > 54); swipe.classList.toggle('on', frame > 36);
-    labels.forEach(function (li, n) { li.classList.toggle('now', n === Math.round(at)); });
-    return busy;
-  }
-
   function tick(now) {
     var dt = Math.min(50, now - last || 16), k = 1 - Math.pow(.86, dt / 16.7), moving = false, y;
     if (lenis) { if (!last) lenis.time = now - 16; lenis.raf(now); if (lenis.isScrolling === 'smooth') moving = true; }
     y = scrollY; last = now;
     function near(a, b, eps) { var v = a + (b - a) * k; if (Math.abs(b - v) > eps) moving = true; else v = b; return v; }
 
-    if (phone.matches) { if (y < box.scene + box.hold + box.h) openOnPhone(y, now, near) && (moving = true); }
+    if (phone.matches) { if (y < box.end) stackOnPhone(y, near); }
     else if (y < box.stage + box.h) {
       var p = clamp(y / box.stage), goal = LAST * clamp((p - .03) / .82);
       if (introFrom) {                                      // on arrival the block closes up
@@ -298,7 +332,6 @@
   function wake() { if (!awake) { awake = true; last = 0; requestAnimationFrame(tick); } }
 
   ['scroll', 'wheel', 'click', 'keydown'].forEach(function (e) { addEventListener(e, wake, { passive: true }); });
-  swipe.addEventListener('scroll', wake, { passive: true });
   // Phone browsers resize the window whenever their bars slide away; only a new width matters there.
   var wide = innerWidth;
   addEventListener('resize', function () { if (phone.matches && innerWidth === wide) return; wide = innerWidth; measure(); wake(); });
@@ -307,10 +340,4 @@
   new ResizeObserver(function () { measure(); wake(); }).observe(document.body);
 
   bind(); wake();
-  var first = [];
-  if (small) first.push(load(0)); else if (scrollY < 40) for (var i = 0; i <= 26; i += 2) first.push(load(i));
-  Promise.race([Promise.all(first), new Promise(function (r) { setTimeout(r, 1600); })]).then(function () {
-    if (!small && scrollY < 40 && frames[26] && frames[26].ok) { introFrom = performance.now(); intro = 26; }
-    canvas.classList.add('ready'); dirty = true; wake(); loadAll();
-  });
 })();
